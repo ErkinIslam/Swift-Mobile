@@ -1,0 +1,20 @@
+# Monthly update proposals for the CI workflow's actions and the browser-test tools (tests/e2e). Neither is part
+# of the live site. Each run groups everything into one pull request; CI tests it before it can be merged.
+# (Security fixes still come right away, through Dependabot security updates.)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    schedule:
+      interval: monthly
+    groups:
+      test-tools:
+        patterns: ["*"]

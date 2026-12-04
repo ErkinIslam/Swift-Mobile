@@ -68,6 +68,9 @@ run `python3 -m unittest discover -s tests`: `tests/test_site.py` fails if any c
   JSON-LD (no `aggregateRating`): Google doesn't allow a business to mark up ratings about itself or copied from
   Google, and misused review markup can get a manual action.
 - **Photos:** when replacing a photo, give it a new file name (browsers keep `/img/` files for a week).
+- **Link preview image:** `og-service-vehicle.jpg` (1200x630, a still from the hero video with the logo), named
+  in each page's `og:image` and in the home page's JSON-LD. Use a new file name when replacing it: Facebook,
+  WhatsApp and others cache previews by address.
 - **Fonts:** files in `/fonts/` are cached for a year. If one changes, change its name (they include a version).
 
 ## Settings (Vercel > Project > Settings > Environment Variables)
@@ -137,6 +140,15 @@ previews and the CI browser tests never contact Google. It reports three convers
 - After deploying, open the live site with Google Tag Assistant (https://tagassistant.google.com) to check the
   tag and conversions fire.
 
+## GitHub settings
+
+- **`main` is protected** by the ruleset "Protect main": force-pushes and deleting the branch are blocked, normal
+  pushes work. Run `git pull` before editing on another computer, then push.
+- **Security:** secret scanning with push protection, Dependabot alerts and security updates, and CodeQL code
+  scanning (default setup) are on.
+- **Dependabot** (`.github/dependabot.yml`) proposes monthly, grouped updates for the workflow's actions and the
+  test tools in `tests/e2e`; CI runs on each proposal.
+
 ## Abuse protection
 
 `/api/request` needs no login, so it's protected by:
@@ -151,13 +163,13 @@ requests per minute per IP). That's set in the Vercel dashboard (Firewall), depe
 
 ## Launch checklist (things outside this code)
 
-Status on 2026-12-03, checked from outside (DNS and the live site). An open item is either not done yet or can
-only be confirmed in the Vercel or Google dashboards.
+Status on 2026-12-04, checked from outside (DNS and the live site) and with the owner. An open item is either
+not done yet or can only be confirmed in the Vercel or Google dashboards.
 
 - [x] **Domain:** the site is live on Vercel at `swiftmobileautocare.com`, the apex is the main address and `www`
       redirects to it. The pages' canonical links and sitemap use the apex.
-- [ ] **Make the `www` redirect permanent:** it answers 307 (temporary) today. In Vercel > Project > Settings >
-      Domains, edit `www.swiftmobileautocare.com` and pick 308 (permanent), which search engines prefer.
+- [x] **Permanent redirects (308):** `www.swiftmobileautocare.com` and the old `swift-mobile.vercel.app` both
+      redirect to the apex, keeping the path (Vercel > Project > Settings > Domains).
 - [x] **Email DNS kept:** the Google MX record and the SPF (`v=spf1 include:_spf.google.com ~all`) and DKIM
       (`google._domainkey`) TXT records are in place.
 - [x] **DMARC record** (added 2026-12-03):
@@ -167,13 +179,12 @@ only be confirmed in the Vercel or Google dashboards.
 - [ ] **Settings:** confirm `SMTP_USER`, `SMTP_PASS` and (if used) `NOTIFY_TO` are set, then set `HEALTH_TOKEN`
       and the monitor above. `/api/health` answers 404 without the right token, so this can't be checked from
       outside.
-- [ ] **Enable Vercel Web Analytics** for the project. The pages load `/_vercel/insights/script.js`, which still
-      answers 404, so no visits are being counted.
+- [x] **Vercel Web Analytics** is enabled (the pages load `/_vercel/insights/script.js`).
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
 - [x] **Google Ads conversions:** the three conversion actions exist and their labels are in `ads.js` (2026-12-03).
 - [ ] **Check Google Ads tracking live:** after deploying, open the site with Tag Assistant and send a test
       booking, to confirm the tag and conversions fire.
-- [ ] **Vercel plan:** the free Hobby plan is for non-commercial use only; a business site needs Pro.
+- [x] **Vercel plan:** Pro (the free Hobby plan is for non-commercial use only).
 - [ ] Send one real booking from a phone (confirm the text arrives) and one from a computer, plus one fleet quote
       from a computer (confirm both emails reach oilchange@).
