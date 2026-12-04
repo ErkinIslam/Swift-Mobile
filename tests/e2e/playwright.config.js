@@ -9,7 +9,8 @@ module.exports = defineConfig({
   fullyParallel: false, // the dev server's outbox is shared
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  // "github" turns each failure into an annotation on the run, readable without access to the job logs
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     timezoneId: "America/New_York", // the business's time zone: date and time-slot rules depend on it
