@@ -100,17 +100,24 @@ requests per minute per IP). That's set in the Vercel dashboard (Firewall), depe
 
 ## Launch checklist (things outside this code)
 
-- [ ] **Domain:** `swiftmobileautocare.com` currently points to a Squarespace "private site". Add the domain in
-      Vercel and point DNS there, with the apex (`swiftmobileautocare.com`) as the main address and `www`
-      redirecting to it. The pages' canonical links and sitemap use the apex.
-- [ ] **Keep email working while moving DNS:** keep the Google MX record and the SPF (`v=spf1
-      include:_spf.google.com ~all`) and DKIM (`google._domainkey`) TXT records.
-- [ ] **Add a DMARC record** (there's none today). Start with
+Status on 2026-12-03, checked from outside (DNS and the live site). An open item is either not done yet or can
+only be confirmed in the Vercel or Google dashboards.
+
+- [x] **Domain:** the site is live on Vercel at `swiftmobileautocare.com`, the apex is the main address and `www`
+      redirects to it. The pages' canonical links and sitemap use the apex.
+- [ ] **Make the `www` redirect permanent:** it answers 307 (temporary) today. In Vercel > Project > Settings >
+      Domains, edit `www.swiftmobileautocare.com` and pick 308 (permanent), which search engines prefer.
+- [x] **Email DNS kept:** the Google MX record and the SPF (`v=spf1 include:_spf.google.com ~all`) and DKIM
+      (`google._domainkey`) TXT records are in place.
+- [ ] **Add a DMARC record** (there's none yet). Start with
       `_dmarc  TXT  "v=DMARC1; p=none; rua=mailto:<owner address>"`.
-- [ ] Set `SMTP_USER`, `SMTP_PASS`, `NOTIFY_TO` and `HEALTH_TOKEN`, then set up the monitor above.
-- [ ] Enable Vercel Web Analytics for the project (the pages load `/_vercel/insights/script.js`; without it,
-      that request fails quietly).
-- [ ] After the first deploy, check that https://swiftmobileautocare.com/README.md and `/tests/test_api.py` are 404
-      (`.vercelignore` keeps them off the site).
+- [ ] **Settings:** confirm `SMTP_USER`, `SMTP_PASS` and (if used) `NOTIFY_TO` are set, then set `HEALTH_TOKEN`
+      and the monitor above. `/api/health` answers 404 without the right token, so this can't be checked from
+      outside.
+- [ ] **Enable Vercel Web Analytics** for the project. The pages load `/_vercel/insights/script.js`, which still
+      answers 404, so no visits are being counted.
+- [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
+      answer 404 (`.vercelignore` keeps them off the site).
+- [ ] **Vercel plan:** the free Hobby plan is for non-commercial use only; a business site needs Pro.
 - [ ] Send one real booking from a phone (confirm the text arrives) and one from a computer, plus one fleet quote
       from a computer (confirm both emails reach oilchange@).
