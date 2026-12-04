@@ -114,8 +114,18 @@
 
   <main id="main">
     <!-- 1. Hero -->
-    <section class="hero" id="top">
-      <div class="container hero-grid hero-grid-photo">
+    <section class="hero has-video" id="top">
+      <!-- Background video: a silent loop made from the owner's video (README: Hero video). script.js plays the
+           tall file on phones and the wide one from 900px. The still behind it (styles.css) shows while it loads,
+           and instead of it without JavaScript, with reduced motion or Data Saver, or if autoplay is refused -->
+      <div class="hero-bg" aria-hidden="true">
+        <video class="hero-bg-video" muted loop playsinline preload="none" data-src-tall="video/hero-work-best-tall.mp4" data-src-wide="video/hero-work-best-wide.mp4"></video>
+      </div>
+      <button class="hero-bg-toggle" type="button" aria-label="Pause background video" hidden>
+        <svg class="icon icon-pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="icon icon-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>
+      </button>
+      <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow eyebrow-light">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -146,11 +156,6 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><a class="hero-point-link" href="#why">Owner-operated business</a></li>
           </ul>
         </div>
-
-        <a class="hero-photo-link" href="about.html#setup">
-          <img class="hero-photo" src="img/hero-setup-1200.jpg" srcset="img/hero-setup-720.jpg 720w, img/hero-setup-1200.jpg 1200w" sizes="(min-width: 1500px) 590px, (min-width: 900px) 40vw, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)" width="1200" height="675" alt="The back of our service vehicle: tool chest, oil vacuum unit, floor jack and supplies, ready for the job." fetchpriority="high">
-          <span class="hero-photo-tag">See our setup <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
-        </a>
 
         <aside class="hero-card" aria-label="At a glance">
           <div class="hero-card-row">

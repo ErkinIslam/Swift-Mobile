@@ -522,6 +522,48 @@ const BUSINESS = {
     }
   }
 
+  // ---- Home hero background video (index.html) ---------------------------
+  // The tall file on phones, the wide one from 900px. Not loaded at all with reduced motion or Data Saver (the
+  // still behind it stays). Paused while scrolled out of view, and by the pause button (WCAG 2.2.2)
+  const heroVideo = document.querySelector(".hero-bg-video");
+  const heroToggle = document.querySelector(".hero-bg-toggle");
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (heroVideo && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !saveData) {
+    const wide = window.matchMedia("(min-width: 900px)");
+    let onScreen = true;
+    let pausedByUser = false;
+    const play = () => {
+      if (onScreen && !pausedByUser) heroVideo.play().catch(() => {}); // refused (e.g. Low Power Mode): the still stays
+    };
+    const pick = () => {
+      const src = wide.matches ? heroVideo.dataset.srcWide : heroVideo.dataset.srcTall;
+      if (heroVideo.getAttribute("src") !== src) heroVideo.setAttribute("src", src);
+      play();
+    };
+    heroVideo.muted = true; // some browsers only autoplay when muted is set on the element itself
+    heroVideo.addEventListener("playing", () => {
+      heroVideo.classList.add("is-playing");
+      if (heroToggle) heroToggle.hidden = false;
+    });
+    heroVideo.addEventListener("emptied", () => heroVideo.classList.remove("is-playing"));
+    wide.addEventListener("change", pick);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) play(); else heroVideo.pause();
+      }).observe(heroVideo);
+    }
+    if (heroToggle) {
+      heroToggle.addEventListener("click", () => {
+        pausedByUser = !pausedByUser;
+        heroToggle.classList.toggle("is-paused", pausedByUser);
+        heroToggle.setAttribute("aria-label", pausedByUser ? "Play background video" : "Pause background video");
+        if (pausedByUser) heroVideo.pause(); else play();
+      });
+    }
+    pick();
+  }
+
   // ---- Subtle scroll reveal ---------------------------------------------
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduceMotion && "IntersectionObserver" in window) {

@@ -229,6 +229,24 @@ class SharedLayoutTests(unittest.TestCase):
 
 
 
+class HeroVideoTests(unittest.TestCase):
+    def test_videos_and_stills_exist_and_stay_small(self):
+        # A phone's original video is tens of MB: only compressed copies belong on the site (README: Hero video)
+        found = []
+        for name, page in PARSED.items():
+            for el in page.all("video"):
+                found += [v for k, v in el.items() if k.startswith("data-src")]
+        with open(os.path.join(ROOT, "styles.css"), encoding="utf-8") as f:
+            stills = re.findall(r'url\("(video/[^"]+)"\)', f.read())
+        self.assertTrue(found and stills, "the home hero should have its video and stills")
+        for path in found + stills:
+            with self.subTest(file=path):
+                full = os.path.join(ROOT, path)
+                self.assertTrue(os.path.isfile(full), "missing")
+                limit = 4_000_000 if path.endswith(".mp4") else 200_000
+                self.assertLessEqual(os.path.getsize(full), limit)
+
+
 class GoogleAdsTests(unittest.TestCase):
     """ads.js loads the Google tag on the live site; vercel.json must allow it and privacy.html explain it."""
 

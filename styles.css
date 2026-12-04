@@ -426,6 +426,54 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero-card-text { color: var(--color-on-dark-muted); font-size: 16px; margin-top: 2px; }
 .hero-card-text strong { color: #fff; }
 
+/* Home hero background video (index.html; script.js plays it). The still is a background image, so it shows at
+   once and stays when the video doesn't play. The overlay keeps the text readable over bright frames. */
+.hero.has-video { position: relative; isolation: isolate; overflow: hidden; padding-bottom: 80px; } /* room for the pause button */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #000 url("video/hero-work-tall.jpg") center / cover no-repeat;
+}
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .7) 50%, rgba(0, 0, 0, .86) 100%);
+}
+.hero-bg-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+.hero-bg-video.is-playing { opacity: 1; }
+.has-video .hero-card { background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* Pause / play: anything moving for more than 5 seconds needs one (WCAG 2.2.2) */
+.hero-bg-toggle {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  cursor: pointer;
+}
+.hero-bg-toggle:hover { background: rgba(0, 0, 0, .8); }
+.hero-bg-toggle[hidden] { display: none; }
+.hero-bg-toggle .icon { width: 18px; height: 18px; }
+.hero-bg-toggle .icon-play { fill: currentColor; stroke: none; }
+.hero-bg-toggle .icon-play, .hero-bg-toggle.is-paused .icon-pause { display: none; }
+.hero-bg-toggle.is-paused .icon-play { display: block; }
+
 /* Sections --------------------------------------------------------------- */
 .section { padding: var(--space-7) 0; }
 .section-muted { background: var(--color-muted); }
@@ -1180,6 +1228,7 @@ a.contact-card:hover { border-color: var(--color-brand); box-shadow: var(--shado
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .reveal { opacity: 1; transform: none; }
+  .hero-bg-video, .hero-bg-toggle { display: none !important; } /* the still only */
 }
 
 /* Print: show everything (unscrolled blocks would otherwise stay invisible), drop screen-only chrome */
@@ -1228,6 +1277,11 @@ a.contact-card:hover { border-color: var(--color-brand); box-shadow: var(--shado
   .hero { padding: var(--space-8) 0; }
   .hero-grid { grid-template-columns: 1.25fr 1fr; align-items: center; column-gap: var(--space-7); row-gap: var(--space-5); }
   .hero-grid-photo .hero-copy { grid-row: span 2; } /* home: photo and card stack in the right column */
+  /* Wide screens: the landscape still and video; darker on the left, where the text is */
+  .hero-bg { background-image: url("video/hero-work-wide.jpg"); }
+  .hero-bg::after { background: linear-gradient(90deg, rgba(0, 0, 0, .84) 0%, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, .55) 100%); }
+  .hero-bg-toggle { right: var(--space-5); bottom: var(--space-5); }
+  .hero.has-video { padding-bottom: var(--space-8); } /* the button fits beside the content here */
   .tech-grid { grid-template-columns: 1fr 1fr; gap: var(--space-7); }
   .tech-photos img:nth-of-type(2) { margin-top: var(--space-7); } /* staggered pair */
   .gallery {

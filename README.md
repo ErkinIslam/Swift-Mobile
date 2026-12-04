@@ -11,6 +11,7 @@ styles.css  script.js  ads.js                 shared by every page (ads.js: Goog
 api/request.py                                POST /api/request: emails a form request (Gmail SMTP)
 api/health.py                                 GET  /api/health: checks email still works, for a monitor
 fonts/  img/                                  self-hosted fonts (OFL licensed) and photos
+video/                                        the home hero's background video and its stills
 vercel.json                                   security headers and caching
 scripts/dev_server.py                         local server that behaves like Vercel
 tests/                                        Python tests (API, page consistency) and browser tests (tests/e2e)
@@ -91,6 +92,25 @@ until `SMTP_PASS` is replaced, so the monitor below matters. A separate sending 
 3. Optionally, alert on the function logs. Each line is JSON without customer details. The events are
    `email_sent`, `email_failed`, `rate_limited`, `duplicate_ignored`, `honeypot` and `unexpected_error`. Any
    `email_failed` or `unexpected_error` means requests aren't getting through.
+
+## Hero video
+
+The home page's top section plays a silent loop behind the headline: `video/hero-work-best-tall.mp4` on phones
+and `video/hero-work-best-wide.mp4` from 900px wide (a center crop), chosen by `script.js`. A still from the same
+footage (`video/hero-work-tall.jpg` / `-wide.jpg`, set in `styles.css`) shows at once and stays when the video
+doesn't play. The video isn't downloaded at all with reduced motion or Data Saver on, pauses while scrolled out of
+view, and has a pause button (anything moving for over 5 seconds needs one).
+
+It was cut from the owner's 1-minute phone video (kept outside this repo) with ffmpeg: four shots, 20 seconds,
+H.264, no sound. To replace it, keep each file small (`tests/test_site.py` fails above 4 MB per video and
+200 KB per still) and **give the new files new names**, because browsers keep `/video/` files for a week:
+
+```sh
+# vertical (phones) and a horizontal center crop (computers) from a 2160x3840 phone video
+ffmpeg -i in.mp4 -an -vf "scale=720:1280,fps=24" -c:v libx264 -preset slow -crf 34 -pix_fmt yuv420p -movflags +faststart tall.mp4
+ffmpeg -i in.mp4 -an -vf "crop=2160:1215:0:(ih-1215)/2,scale=1280:720,fps=24" -c:v libx264 -preset slow -crf 34 -pix_fmt yuv420p -movflags +faststart wide.mp4
+ffmpeg -ss 18.8 -i in.mp4 -frames:v 1 -vf "scale=720:1280" -q:v 10 tall.jpg
+```
 
 ## Google Ads
 
