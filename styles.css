@@ -345,6 +345,38 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero-point-link:hover { color: #fff; text-decoration-color: currentColor; }
 .asterisk { color: var(--color-brand-bright); font-weight: 700; }
 
+/* Google rating (index.html: hero and reviews band), links to our reviews on Google Maps */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.rating-stars { flex: none; width: 90px; height: 18px; fill: var(--color-brand); }
+.rating-text { text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+.rating:hover .rating-text { text-decoration-color: currentColor; }
+.hero .rating { margin-top: var(--space-4); color: var(--color-on-dark-muted); }
+.hero .rating:hover { color: #fff; }
+.hero .rating-stars { fill: var(--color-brand-bright); }
+.hero .rating-text { text-decoration-color: rgba(255, 255, 255, .4); }
+.hero .rating:hover .rating-text { text-decoration-color: currentColor; }
+
+/* Read by screen readers, not shown */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .hero-card {
   background: rgba(255, 255, 255, .05);
   border: 1px solid rgba(255, 255, 255, .12);

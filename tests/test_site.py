@@ -111,6 +111,25 @@ class PriceTests(unittest.TestCase):
                 self.assertEqual(found, price, name)
 
 
+class ReviewTests(unittest.TestCase):
+    def test_google_rating_is_the_same_everywhere(self):
+        # Typed by hand from the Business Profile (README: Editing content)
+        found = []
+        for name, page in PARSED.items():
+            text = " ".join(" ".join(page.text).split())
+            found += re.findall(r"Rated (\d\.\d) out of 5 · (\d+) Google reviews?", text)
+        self.assertGreaterEqual(len(found), 2, "the rating should be in the hero and the reviews band")
+        self.assertEqual(len(set(found)), 1, f"the rating differs between copies: {found}")
+
+    def test_no_review_markup_in_structured_data(self):
+        # Google doesn't allow a business to mark up ratings about itself, or ratings copied
+        # from Google, so the rating stays visible text only
+        for name, page in PARSED.items():
+            for block in page.jsonld:
+                self.assertNotIn("aggregateRating", block, name)
+                self.assertNotIn('"review"', block, name)
+
+
 class LinkTests(unittest.TestCase):
     def test_internal_links_and_anchors_exist(self):
         for name, page in PARSED.items():

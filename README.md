@@ -59,6 +59,11 @@ run `python3 -m unittest discover -s tests`: `tests/test_site.py` fails if any c
   `tests/test_site.py` too.
 - **Prices:** the services list in `index.html`, the `data-price` on each booking-form checkbox, and the "$99 + tax"
   text on all pages.
+- **Google rating:** the stars, rating and review count ("5.0 · 6 Google reviews") are typed by hand from the
+  Google Business Profile, twice in `index.html`: under the hero buttons and in the reviews band near the bottom.
+  Update both when the profile changes; `tests/test_site.py` fails if they disagree. Keep the rating out of the
+  JSON-LD (no `aggregateRating`): Google doesn't allow a business to mark up ratings about itself or copied from
+  Google, and misused review markup can get a manual action.
 - **Photos:** when replacing a photo, give it a new file name (browsers keep `/img/` files for a week).
 - **Fonts:** files in `/fonts/` are cached for a year. If one changes, change its name (they include a version).
 
