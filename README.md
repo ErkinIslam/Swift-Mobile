@@ -109,8 +109,10 @@ only be confirmed in the Vercel or Google dashboards.
       Domains, edit `www.swiftmobileautocare.com` and pick 308 (permanent), which search engines prefer.
 - [x] **Email DNS kept:** the Google MX record and the SPF (`v=spf1 include:_spf.google.com ~all`) and DKIM
       (`google._domainkey`) TXT records are in place.
-- [ ] **Add a DMARC record** (there's none yet). Start with
-      `_dmarc  TXT  "v=DMARC1; p=none; rua=mailto:<owner address>"`.
+- [x] **DMARC record** (added 2026-12-03):
+      `_dmarc  TXT  "v=DMARC1; p=none; rua=mailto:oilchange@swiftmobileautocare.com"`. `p=none` only collects
+      reports. Once they show the site's and the inbox's mail passing for a few weeks, consider `p=quarantine` so
+      others can't send mail that pretends to come from the domain.
 - [ ] **Settings:** confirm `SMTP_USER`, `SMTP_PASS` and (if used) `NOTIFY_TO` are set, then set `HEALTH_TOKEN`
       and the monitor above. `/api/health` answers 404 without the right token, so this can't be checked from
       outside.
