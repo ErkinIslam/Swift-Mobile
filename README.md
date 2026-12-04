@@ -150,8 +150,9 @@ only be confirmed in the Vercel or Google dashboards.
       answers 404, so no visits are being counted.
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
-- [ ] **Google Ads:** create the three conversion actions, put their labels in `ads.js` (see Google Ads above),
-      and check them with Tag Assistant once deployed.
+- [x] **Google Ads conversions:** the three conversion actions exist and their labels are in `ads.js` (2026-12-03).
+- [ ] **Check Google Ads tracking live:** after deploying, open the site with Tag Assistant and send a test
+      booking, to confirm the tag and conversions fire.
 - [ ] **Vercel plan:** the free Hobby plan is for non-commercial use only; a business site needs Pro.
 - [ ] Send one real booking from a phone (confirm the text arrives) and one from a computer, plus one fleet quote
       from a computer (confirm both emails reach oilchange@).
