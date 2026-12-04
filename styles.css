@@ -348,15 +348,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* Google rating (index.html: hero and reviews band), links to our reviews on Google Maps */
 .rating {
   display: inline-flex;
+  flex-wrap: wrap; /* too narrow for one line: the text goes under the stars, whole */
   align-items: center;
-  gap: var(--space-2);
+  gap: 4px var(--space-3);
   min-height: 44px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--color-fg);
   text-decoration: none;
 }
-.rating-stars { flex: none; width: 90px; height: 18px; fill: var(--color-brand); }
-.rating-text { text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+.rating-stars { flex: none; width: 130px; height: 26px; fill: var(--color-brand); }
+.rating-text { white-space: nowrap; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
 .rating:hover .rating-text { text-decoration-color: currentColor; }
 .hero .rating { margin-top: var(--space-4); color: var(--color-on-dark-muted); }
 .hero .rating:hover { color: #fff; }
@@ -1282,9 +1284,6 @@ a.contact-card:hover { border-color: var(--color-brand); box-shadow: var(--shado
   .hero-bg::after { background: linear-gradient(90deg, rgba(0, 0, 0, .84) 0%, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, .55) 100%); }
   .hero-bg-toggle { right: var(--space-5); bottom: var(--space-5); }
   .hero.has-video { padding-bottom: var(--space-8); } /* the button fits beside the content here */
-  /* Google rating: bigger on wide screens so it stands out (phones keep the smaller size) */
-  .rating { gap: var(--space-3); font-size: 20px; }
-  .rating-stars { width: 130px; height: 26px; }
   .tech-grid { grid-template-columns: 1fr 1fr; gap: var(--space-7); }
   .tech-photos img:nth-of-type(2) { margin-top: var(--space-7); } /* staggered pair */
   .gallery {
