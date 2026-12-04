@@ -1282,6 +1282,9 @@ a.contact-card:hover { border-color: var(--color-brand); box-shadow: var(--shado
   .hero-bg::after { background: linear-gradient(90deg, rgba(0, 0, 0, .84) 0%, rgba(0, 0, 0, .7) 55%, rgba(0, 0, 0, .55) 100%); }
   .hero-bg-toggle { right: var(--space-5); bottom: var(--space-5); }
   .hero.has-video { padding-bottom: var(--space-8); } /* the button fits beside the content here */
+  /* Google rating: bigger on wide screens so it stands out (phones keep the smaller size) */
+  .rating { gap: var(--space-3); font-size: 20px; }
+  .rating-stars { width: 130px; height: 26px; }
   .tech-grid { grid-template-columns: 1fr 1fr; gap: var(--space-7); }
   .tech-photos img:nth-of-type(2) { margin-top: var(--space-7); } /* staggered pair */
   .gallery {
