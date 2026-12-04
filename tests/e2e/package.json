@@ -9,6 +9,6 @@
   "devDependencies": {
     "@axe-core/playwright": "4.10.1",
     "@playwright/test": "1.49.1",
-    "html-validate": "8.18.2"
+    "html-validate": "11.25.0"
   }
 }
