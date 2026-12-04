@@ -561,7 +561,9 @@ const BUSINESS = {
         if (pausedByUser) heroVideo.pause(); else play();
       });
     }
-    pick();
+    // Start only once the page has loaded, so the 2-3 MB video doesn't compete with the text, fonts and still
+    if (document.readyState === "complete") pick();
+    else window.addEventListener("load", pick, { once: true });
   }
 
   // ---- Subtle scroll reveal ---------------------------------------------

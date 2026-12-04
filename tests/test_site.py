@@ -231,6 +231,23 @@ class SharedLayoutTests(unittest.TestCase):
 
 
 
+class SharedImageTests(unittest.TestCase):
+    def test_link_preview_and_structured_data_images_exist(self):
+        # og:image and JSON-LD images are absolute URLs on the live site, so nothing else checks they exist
+        site = "https://swiftmobileautocare.com/"
+        for name, page in PARSED.items():
+            urls = [a["content"] for a in page.all("meta", "content") if a.get("property") == "og:image"]
+            for block in page.jsonld:
+                data = json.loads(block)
+                for key in ("image", "logo"):
+                    value = data.get(key, [])
+                    urls += value if isinstance(value, list) else [value]
+            for url in urls:
+                with self.subTest(page=name, url=url):
+                    self.assertTrue(url.startswith(site), "should be on the live site")
+                    self.assertTrue(os.path.isfile(os.path.join(ROOT, url[len(site):])), "file missing")
+
+
 class HeroVideoTests(unittest.TestCase):
     def test_videos_and_stills_exist_and_stay_small(self):
         # A phone's original video is tens of MB: only compressed copies belong on the site (README: Hero video)
