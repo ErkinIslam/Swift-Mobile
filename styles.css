@@ -1040,6 +1040,14 @@ a.contact-card:hover { border-color: var(--color-brand); box-shadow: var(--shado
 .contact-value { font-family: var(--font-heading); font-size: 20px; font-weight: 600; }
 .contact-sub { color: var(--color-fg-muted); font-size: 15px; }
 
+/* Privacy policy (privacy.html): long-form text in one readable column */
+.legal { max-width: 760px; }
+.legal-updated { color: var(--color-fg-muted); font-size: 15px; }
+.legal h2 { font-size: 22px; margin-top: var(--space-6); }
+.legal p, .legal-list { margin-top: var(--space-3); }
+.legal-list { display: grid; gap: var(--space-2); padding-left: 1.25em; list-style: disc; }
+.legal a { text-underline-offset: 3px; }
+
 /* Footer ----------------------------------------------------------------- */
 .site-footer {
   background: var(--color-primary);

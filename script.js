@@ -128,6 +128,12 @@ const BUSINESS = {
     let sentKey = null; // key of the request that reached us
     let sending = false;
 
+    // Tells ads.js (Google Ads conversions) that a request went out: only which form and its key,
+    // never anything the customer typed
+    const announceSent = (requestKey) => {
+      document.dispatchEvent(new CustomEvent("swift:request-sent", { detail: { form: kind, key: requestKey } }));
+    };
+
     // Changing anything after sending makes it a new request, which can be sent again
     const markChanged = () => {
       key = newKey();
@@ -241,6 +247,7 @@ const BUSINESS = {
         sentKey = key;
         showPanel("sms");
         panels.sms.focus();
+        announceSent(key);
         window.location.href = href;
         return;
       }
@@ -262,6 +269,7 @@ const BUSINESS = {
       sending = false;
       if (ok) {
         sentKey = sendingKey;
+        announceSent(sendingKey);
         showPanel("sent");
         panels.sent.focus();
         if (key === sendingKey) {

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://swiftmobileautocare.com/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://swiftmobileautocare.com/fleet.html</loc>
@@ -11,5 +11,9 @@
   <url>
     <loc>https://swiftmobileautocare.com/about.html</loc>
     <lastmod>2026-10-20</lastmod>
+  </url>
+  <url>
+    <loc>https://swiftmobileautocare.com/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
   </url>
 </urlset>

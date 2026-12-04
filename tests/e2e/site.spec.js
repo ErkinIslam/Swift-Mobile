@@ -6,7 +6,7 @@ const AxeBuilder = require("@axe-core/playwright").default;
 const NOW = new Date("2026-10-20T10:30:00-04:00");
 const WEDNESDAY = "2026-10-21";
 const SUNDAY = "2026-10-25";
-const PAGES = ["/", "/fleet.html", "/about.html", "/404.html"];
+const PAGES = ["/", "/fleet.html", "/about.html", "/privacy.html", "/404.html"];
 
 const isPhone = (testInfo) => testInfo.project.name !== "desktop";
 const outbox = async (request) => (await request.get("/__dev/outbox")).json();

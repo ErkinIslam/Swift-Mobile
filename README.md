@@ -1,12 +1,13 @@
 # Swift Mobile Auto Care website
 
-The website for Swift Mobile Auto Care LLC (mobile oil changes, Staten Island): four static pages and one small
+The website for Swift Mobile Auto Care LLC (mobile oil changes, Staten Island): five static pages and one small
 Python function that emails booking and fleet-quote requests to the business. Hosted on Vercel. There's no build step
 and no runtime dependencies.
 
 ```
-index.html  fleet.html  about.html  404.html   pages (header, menu and footer are repeated in each)
-styles.css  script.js                         shared by every page
+index.html  fleet.html  about.html            pages (header, menu and footer are repeated in each)
+privacy.html  404.html
+styles.css  script.js  ads.js                 shared by every page (ads.js: Google Ads, live site only)
 api/request.py                                POST /api/request: emails a form request (Gmail SMTP)
 api/health.py                                 GET  /api/health: checks email still works, for a monitor
 fonts/  img/                                  self-hosted fonts (OFL licensed) and photos
@@ -91,6 +92,30 @@ until `SMTP_PASS` is replaced, so the monitor below matters. A separate sending 
    `email_sent`, `email_failed`, `rate_limited`, `duplicate_ignored`, `honeypot` and `unexpected_error`. Any
    `email_failed` or `unexpected_error` means requests aren't getting through.
 
+## Google Ads
+
+`ads.js` loads the Google tag (`AW-18517990370`) on every page, **only on swiftmobileautocare.com**, so local
+previews and the CI browser tests never contact Google. It reports three conversions:
+
+| Conversion | Counted when | Label in `ads.js` |
+|---|---|---|
+| Booking request | a booking is sent: emailed from a computer, or the messages app opens with it on a phone | `booking` |
+| Fleet quote request | a fleet quote is sent, the same way | `fleet` |
+| Contact tap | a Call, Text or WhatsApp link is tapped | `contact` |
+
+- **Turning one on:** in Google Ads, create a website conversion action and set it up manually with code. Its event
+  snippet contains `'send_to': 'AW-18517990370/<label>'`: put the `<label>` part in `LABELS` in `ads.js`. An
+  empty label sends nothing.
+- A request's key is sent as `transaction_id`, so a request sent twice counts once. Nothing typed into a form
+  reaches Google: `script.js` only fires a `swift:request-sent` event naming the form.
+- On phones a booking counts when the messages app opens, because the site can't see whether the text was sent.
+- The Content-Security-Policy in `vercel.json` allows the tag's domains. Google's published list leaves out
+  `googleads.g.doubleclick.net` for scripts, but the tag needs it (it was blocked in a test). Adding another
+  Google product (Analytics, Maps) means adding its domains too; `tests/test_site.py` checks the current ones.
+- `privacy.html` tells visitors about this tracking. Update it, and its "Last updated" date, if that changes.
+- After deploying, open the live site with Google Tag Assistant (https://tagassistant.google.com) to check the
+  tag and conversions fire.
+
 ## Abuse protection
 
 `/api/request` needs no login, so it's protected by:
@@ -125,6 +150,8 @@ only be confirmed in the Vercel or Google dashboards.
       answers 404, so no visits are being counted.
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
+- [ ] **Google Ads:** create the three conversion actions, put their labels in `ads.js` (see Google Ads above),
+      and check them with Tag Assistant once deployed.
 - [ ] **Vercel plan:** the free Hobby plan is for non-commercial use only; a business site needs Pro.
 - [ ] Send one real booking from a phone (confirm the text arrives) and one from a computer, plus one fleet quote
       from a computer (confirm both emails reach oilchange@).

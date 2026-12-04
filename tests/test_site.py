@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["index.html", "fleet.html", "about.html", "404.html"]
+PAGES = ["index.html", "fleet.html", "about.html", "privacy.html", "404.html"]
 PHONE_E164 = "+13474796149"
 PHONE_DISPLAY = "(347) 479-6149"
 # Server-side limits in api/request.py: a form field may not allow more than these
@@ -165,7 +165,7 @@ class LinkTests(unittest.TestCase):
     def test_sitemap_lists_real_pages(self):
         with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as f:
             urls = re.findall(r"<loc>https://swiftmobileautocare\.com/([^<]*)</loc>", f.read())
-        self.assertEqual(sorted(u or "index.html" for u in urls), ["about.html", "fleet.html", "index.html"])
+        self.assertEqual(sorted(u or "index.html" for u in urls), ["about.html", "fleet.html", "index.html", "privacy.html"])
 
 
 class FormTests(unittest.TestCase):
@@ -210,13 +210,13 @@ class SharedLayoutTests(unittest.TestCase):
     def test_every_page_loads_the_shared_assets(self):
         for name, page in PARSED.items():
             loaded = " ".join(x for _, a in page.elements for x in [a.get("href"), a.get("src")] if x)
-            for asset in ["styles.css", "script.js", "fonts/lexend-latin-v26.woff2", "fonts/source-sans-3-latin-v20.woff2"]:
+            for asset in ["styles.css", "script.js", "ads.js", "fonts/lexend-latin-v26.woff2", "fonts/source-sans-3-latin-v20.woff2"]:
                 self.assertIn(asset, loaded, f"{name}: {asset}")
 
     def test_no_third_party_requests(self):
         allowed = ("https://www.instagram.com", "https://www.tiktok.com", "https://www.facebook.com",
                    "https://wa.me", "https://g.page", "https://www.evrionllc.com", "https://swiftmobileautocare.com",
-                   "https://schema.org")
+                   "https://schema.org", "https://policies.google.com", "https://myadcenter.google.com")
         for name, page in PARSED.items():
             for tag, attr in [("img", "src"), ("link", "href"), ("script", "src")]:
                 for el in page.all(tag, attr):
@@ -226,6 +226,44 @@ class SharedLayoutTests(unittest.TestCase):
                     self.assertFalse(url.startswith(("http:", "https:", "//")), f"{name}: loads {url}")
             for url in re.findall(r'href="(https?://[^"]+)"', page.source):
                 self.assertTrue(url.startswith(allowed), f"{name}: unexpected link {url}")
+
+
+
+class GoogleAdsTests(unittest.TestCase):
+    """ads.js loads the Google tag on the live site; vercel.json must allow it and privacy.html explain it."""
+
+    @staticmethod
+    def csp():
+        with open(os.path.join(ROOT, "vercel.json"), encoding="utf-8") as f:
+            rules = json.load(f)["headers"]
+        value = next(h["value"] for r in rules for h in r["headers"] if h["key"] == "Content-Security-Policy")
+        return {d.split()[0]: d.split()[1:] for d in value.split(";") if d.strip()}
+
+    def test_tag_only_runs_on_the_live_site(self):
+        with open(os.path.join(ROOT, "ads.js"), encoding="utf-8") as f:
+            script = f.read()
+        self.assertIn('if (location.hostname !== "swiftmobileautocare.com") return;', script)
+        self.assertRegex(script, r'TAG_ID = "AW-\d+"')
+
+    def test_security_policy_allows_the_google_tag(self):
+        csp = self.csp()
+        for directive, sources in {
+            # googleads.g.doubleclick.net isn't in Google's CSP list for scripts, but the tag loads its
+            # remarketing ping as a script from there (seen blocked in a test, 2026-12-03)
+            "script-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com",
+                           "https://googleads.g.doubleclick.net", "https://www.google.com"],
+            "img-src": ["https://www.googletagmanager.com", "https://googleads.g.doubleclick.net", "https://www.google.com"],
+            "connect-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com",
+                            "https://googleads.g.doubleclick.net", "https://www.google.com"],
+            "frame-src": ["https://www.googletagmanager.com"],
+        }.items():
+            for source in sources:
+                self.assertIn(source, csp.get(directive, []), f"{directive} {source}")
+
+    def test_every_page_links_the_privacy_policy(self):
+        for name, page in PARSED.items():
+            hrefs = [a["href"] for a in page.all("a", "href")]
+            self.assertTrue(any(h in ("privacy.html", "/privacy.html") for h in hrefs), name)
 
 
 if __name__ == "__main__":
