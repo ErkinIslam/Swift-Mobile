@@ -351,7 +351,7 @@ const BUSINESS = {
       const labor = items.reduce((sum, item) => sum + item[1], 0);
       const ownParts = form.elements.parts.value === "own";
       const total = items.length
-        ? "$" + labor + (ownParts ? "" : " + parts") + " + tax"
+        ? "$" + labor + (ownParts ? "" : " + parts") // prices include tax
         : "Choose a service";
       return { items, ownParts, total };
     };

@@ -59,8 +59,8 @@ run `python3 -m unittest discover -s tests`: `tests/test_site.py` fails if any c
 - **Phone number:** every `tel:`, `sms:` and `wa.me` link, the shown numbers, the `"telephone"` in each page's
   JSON-LD, and `BUSINESS.phoneE164` in `script.js`. Update `PHONE_E164` and `PHONE_DISPLAY` in
   `tests/test_site.py` too.
-- **Prices:** the services list in `index.html`, the `data-price` on each booking-form checkbox, and the "$99 + tax"
-  text on all pages.
+- **Prices:** the services list in `index.html`, the `data-price` on each booking-form checkbox, and the "$99" (tax
+  included) text on all pages.
 - **Google rating:** the stars, rating and review count ("5.0 · 6 Google reviews") are typed by hand from the
   Google Business Profile, twice in `index.html`: under the hero buttons and in the reviews band near the bottom.
   Update both when the profile changes; `tests/test_site.py` fails if they disagree. Keep the rating out of the

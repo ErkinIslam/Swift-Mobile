@@ -55,7 +55,7 @@ test.describe("booking form on a computer", () => {
     expect(mail).toHaveLength(1);
     expect(mail[0].to).toBe("oilchange@swiftmobileautocare.com");
     expect(mail[0].subject).toBe("Booking request: Jane Doe");
-    for (const line of ["Name: Jane Doe", "Phone: (718) 555-1234", "Services: Oil Change", "Estimate: $99 + parts + tax",
+    for (const line of ["Name: Jane Doe", "Phone: (718) 555-1234", "Services: Oil Change", "Estimate: $99 + parts",
       "Vehicle: 2019 Honda CR-V", "Parked: Driveway", "When: Wed, Oct 21, any time", "Notes: Gate code 4321"]) {
       expect(mail[0].text).toContain(line);
     }
@@ -171,18 +171,18 @@ test.describe("booking form on a computer", () => {
   test("live estimate", async ({ page }) => {
     await page.goto("/#book");
     const total = page.locator("#estimate-total");
-    await expect(total).toHaveText("$99 + parts + tax");
+    await expect(total).toHaveText("$99 + parts");
     await page.check('input[value="Check engine light diagnostic scan"]');
-    await expect(total).toHaveText("$99 + parts + tax"); // free with an oil change
+    await expect(total).toHaveText("$99 + parts"); // free with an oil change
     await page.uncheck("#f-oil");
-    await expect(total).toHaveText("$50 + parts + tax");
+    await expect(total).toHaveText("$50 + parts");
     await page.check('input[value="Wiper blade replacement"]');
-    await expect(total).toHaveText("$70 + parts + tax"); // 2 blades by default
+    await expect(total).toHaveText("$70 + parts"); // 2 blades by default
     await page.check('input[value="Manual gearbox / differential fluid change"]');
     await page.selectOption("#f-fluid-qty", { label: "Both" });
-    await expect(total).toHaveText("$268 + parts + tax");
+    await expect(total).toHaveText("$268 + parts");
     await page.check('input[name="parts"][value="own"]');
-    await expect(total).toHaveText("$268 + tax");
+    await expect(total).toHaveText("$268");
     await expect(page.locator("#estimate-lines")).toContainText("Manual gearbox + differential fluid change");
     await page.selectOption("#f-fluid-qty", { label: "Differential" });
     await expect(page.locator("#estimate-lines")).toContainText("Differential fluid change$99");

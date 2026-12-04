@@ -107,8 +107,10 @@ class PriceTests(unittest.TestCase):
         for name in PAGES:
             with open(os.path.join(ROOT, name), encoding="utf-8") as f:
                 text = f.read()
-            for found in re.findall(r"\$(\d+) \+ (?:tax|parts|oil)", text):
+            for found in re.findall(r"\$(\d+)(?: \+ (?:parts|oil)|,? tax included| for any)", text):
                 self.assertEqual(found, price, name)
+            # Prices include tax (owner's decision, 2026-12-03): say "tax included", never "+ tax"
+            self.assertNotIn("+ tax", text, name)
 
 
 class ReviewTests(unittest.TestCase):
