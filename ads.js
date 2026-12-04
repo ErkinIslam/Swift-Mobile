@@ -17,7 +17,7 @@
   const LABELS = {
     booking: "4P5UCOLa7sQdEOK3iP5E", // booking request sent (computers: emailed to us; phones: messages app opened with it)
     fleet: "mpChCPvS7sQdEOK3iP5E", // fleet quote request sent (same)
-    contact: "", // tap on a Call, Text or WhatsApp link
+    contact: "HIwTCI3i7sQdEOK3iP5E", // tap on a Call, Text or WhatsApp link
   };
 
   window.dataLayer = window.dataLayer || [];
