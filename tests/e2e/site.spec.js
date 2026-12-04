@@ -401,7 +401,9 @@ test.describe("every page", () => {
       expect(res.headers()["x-frame-options"]).toBe("DENY");
 
       await page.evaluate(() => document.fonts.ready);
-      const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family));
+      // Newer WebKit quotes family names that contain spaces ("Source Sans 3"): compare without the quotes
+      const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded")
+        .map((f) => f.family.replace(/^["']|["']$/g, "")));
       expect(fonts).toEqual(expect.arrayContaining(["Lexend", "Source Sans 3"]));
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

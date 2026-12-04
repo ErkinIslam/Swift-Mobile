@@ -23,7 +23,8 @@ module.exports = defineConfig({
     { name: "android", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `python3 ../../scripts/dev_server.py --port ${PORT}`,
+    // PYTHON=python where "python3" isn't a real command (Windows)
+    command: `${process.env.PYTHON || "python3"} ../../scripts/dev_server.py --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
     env: { DEV_SERVER_QUIET: "1", PYTHONDONTWRITEBYTECODE: "1" },
     reuseExistingServer: false,

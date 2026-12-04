@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   test:
-    # Pinned: "Install test tools" started failing on ubuntu-latest (2026-12-03), which GitHub moved to Ubuntu 26;
-    # Playwright 1.49's "install --with-deps" supports Ubuntu up to 24.04. Move on when Playwright is upgraded.
-    runs-on: ubuntu-24.04
+    # ubuntu-latest is Ubuntu 26 since late 2026. Playwright must support the runner's Ubuntu for
+    # "install --with-deps": 1.49 didn't (tests broke 2026-12-03), 1.65 does
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

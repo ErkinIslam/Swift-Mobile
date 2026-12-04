@@ -46,6 +46,7 @@ python3 -m unittest discover -s tests      # API behaviour and page consistency 
 cd tests/e2e
 npm ci && npm run install-browsers         # first time only
 npm test                                   # desktop Chrome, iPhone Safari and Android Chrome
+PYTHON=python npm test                     # the same where "python3" isn't a command (Windows)
 npx html-validate ../../*.html             # HTML validation
 ```
 
