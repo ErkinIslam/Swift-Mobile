@@ -218,7 +218,8 @@ class SharedLayoutTests(unittest.TestCase):
     def test_no_third_party_requests(self):
         allowed = ("https://www.instagram.com", "https://www.tiktok.com", "https://www.facebook.com",
                    "https://wa.me", "https://g.page", "https://www.evrionllc.com", "https://swiftmobileautocare.com",
-                   "https://schema.org", "https://policies.google.com", "https://myadcenter.google.com")
+                   "https://schema.org", "https://policies.google.com", "https://myadcenter.google.com",
+                   "https://tools.google.com/dlpage/gaoptout")
         for name, page in PARSED.items():
             for tag, attr in [("img", "src"), ("link", "href"), ("script", "src")]:
                 for el in page.all(tag, attr):
@@ -267,7 +268,7 @@ class HeroVideoTests(unittest.TestCase):
 
 
 class GoogleAdsTests(unittest.TestCase):
-    """ads.js loads the Google tag on the live site; vercel.json must allow it and privacy.html explain it."""
+    """ads.js loads Google Ads and Analytics on the live site; vercel.json must allow them and privacy.html explain them."""
 
     @staticmethod
     def csp():
@@ -281,6 +282,14 @@ class GoogleAdsTests(unittest.TestCase):
             script = f.read()
         self.assertIn('if (location.hostname !== "swiftmobileautocare.com") return;', script)
         self.assertRegex(script, r'TAG_ID = "AW-\d+"')
+        self.assertRegex(script, r'GA_ID = "G-[A-Z0-9]+"')
+        self.assertIn('window.gtag("config", GA_ID);', script)
+
+    def test_privacy_policy_explains_google_analytics(self):
+        with open(os.path.join(ROOT, "privacy.html"), encoding="utf-8") as f:
+            policy = f.read()
+        self.assertIn("Google Analytics", policy)
+        self.assertIn("https://tools.google.com/dlpage/gaoptout", policy)
 
     def test_security_policy_allows_the_google_tag(self):
         csp = self.csp()
@@ -289,9 +298,14 @@ class GoogleAdsTests(unittest.TestCase):
             # remarketing ping as a script from there (seen blocked in a test, 2026-12-03)
             "script-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com",
                            "https://googleads.g.doubleclick.net", "https://www.google.com"],
-            "img-src": ["https://www.googletagmanager.com", "https://googleads.g.doubleclick.net", "https://www.google.com"],
+            # *.google-analytics.com / *.analytics.google.com: Google Analytics (Google's CSP list for GA4).
+            # ad.doubleclick.net in img-src: the Ads tag falls back to an image when its fetch there fails
+            # (seen blocked in a test, 2026-12-09).
+            "img-src": ["https://www.googletagmanager.com", "https://googleads.g.doubleclick.net", "https://www.google.com",
+                        "https://*.google-analytics.com", "https://ad.doubleclick.net"],
             "connect-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com",
-                            "https://googleads.g.doubleclick.net", "https://www.google.com"],
+                            "https://googleads.g.doubleclick.net", "https://www.google.com",
+                            "https://*.google-analytics.com", "https://*.analytics.google.com"],
             "frame-src": ["https://www.googletagmanager.com"],
             # Tag Assistant's debug badge (loaded with ?gtm_debug=x) uses inline styles, its own stylesheet
             # and Google's fonts. gtag.js reports each block to Tag Assistant as "CSP blocking Google scripts".

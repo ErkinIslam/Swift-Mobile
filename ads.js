@@ -1,7 +1,11 @@
-/* Swift Mobile Auto Care: Google Ads tag and conversion tracking (every page loads this file)
+/* Swift Mobile Auto Care: Google Ads and Google Analytics (every page loads this file)
 
    Runs only on the live site (swiftmobileautocare.com), so local previews and the GitHub test
-   runs never send visits or conversions to Google Ads.
+   runs never send visits or conversions to Google.
+
+   Google Analytics (GA_ID) gets page views plus three events: booking_request, fleet_quote_request
+   and contact_tap (with method call / text / whatsapp). Mark them as key events in Analytics if
+   wanted, but don't import them into Google Ads: Ads already counts the same actions itself.
 
    Conversion labels: in Google Ads, create a website conversion action for each kind below and
    set it up manually with code. Its event snippet contains 'send_to': 'AW-18517990370/<label>':
@@ -13,7 +17,8 @@
   "use strict";
   if (location.hostname !== "swiftmobileautocare.com") return;
 
-  const TAG_ID = "AW-18517990370";
+  const TAG_ID = "AW-18517990370"; // Google Ads
+  const GA_ID = "G-NGPSZN6B6F"; // Google Analytics (web stream for swiftmobileautocare.com)
   const LABELS = {
     booking: "4P5UCOLa7sQdEOK3iP5E", // booking request sent (computers: emailed to us; phones: messages app opened with it)
     fleet: "mpChCPvS7sQdEOK3iP5E", // fleet quote request sent (same)
@@ -24,6 +29,7 @@
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag("js", new Date());
   window.gtag("config", TAG_ID);
+  window.gtag("config", GA_ID);
 
   const tag = document.createElement("script");
   tag.async = true;
@@ -38,16 +44,24 @@
     window.gtag("event", "conversion", params);
   };
 
+  // Google Analytics event. send_to keeps it out of Google Ads, which has its own conversions above.
+  const track = (name, params) => window.gtag("event", name, { ...params, send_to: GA_ID });
+
   // Call / Text / WhatsApp taps. The "tap here to text your request" link shown after a booking
   // isn't counted again: the booking already was.
   document.addEventListener("click", (e) => {
     const link = e.target.closest && e.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="https://wa.me/"]');
-    if (link && !link.classList.contains("sms-fallback")) convert("contact");
+    if (!link || link.classList.contains("sms-fallback")) return;
+    convert("contact");
+    const href = link.getAttribute("href");
+    track("contact_tap", { method: href.startsWith("tel:") ? "call" : href.startsWith("sms:") ? "text" : "whatsapp" });
   });
 
   // Sent by script.js when a booking or fleet quote request goes out. It carries only the kind of
   // form and the request's key: nothing the customer typed reaches Google.
   document.addEventListener("swift:request-sent", (e) => {
-    convert(e.detail.form === "fleet" ? "fleet" : "booking", e.detail.key);
+    const fleet = e.detail.form === "fleet";
+    convert(fleet ? "fleet" : "booking", e.detail.key);
+    track(fleet ? "fleet_quote_request" : "booking_request");
   });
 })();

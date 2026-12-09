@@ -7,7 +7,7 @@ and no runtime dependencies.
 ```
 index.html  fleet.html  about.html            pages (header, menu and footer are repeated in each)
 privacy.html  404.html
-styles.css  script.js  ads.js                 shared by every page (ads.js: Google Ads, live site only)
+styles.css  script.js  ads.js                 shared by every page (ads.js: Google Ads + Analytics, live site only)
 api/request.py                                POST /api/request: emails a form request (Gmail SMTP)
 api/health.py                                 GET  /api/health: checks email still works, for a monitor
 fonts/  img/                                  self-hosted fonts (OFL licensed) and photos
@@ -136,6 +136,12 @@ previews and the CI browser tests never contact Google. It reports three convers
 - The Content-Security-Policy in `vercel.json` allows the tag's domains. Google's published list leaves out
   `googleads.g.doubleclick.net` for scripts, but the tag needs it (it was blocked in a test). Adding another
   Google product (Analytics, Maps) means adding its domains too; `tests/test_site.py` checks the current ones.
+- **Google Analytics** (`G-NGPSZN6B6F`, `GA_ID` in `ads.js`, added 2026-12-09) gets page views and three events:
+  `booking_request`, `fleet_quote_request` and `contact_tap` (parameter `method`: call / text / whatsapp), sent
+  only to Analytics. Mark them as key events in Analytics if wanted, but don't import them into Google Ads: Ads
+  already counts the same actions. Keep **user-provided data collection** off in Analytics: the privacy page
+  promises nothing typed in a form goes to Google. Analytics loads its own Google script (about 185 KB), after
+  the page.
 - `privacy.html` tells visitors about this tracking. Update it, and its "Last updated" date, if that changes.
 - After deploying, open the live site with Google Tag Assistant (https://tagassistant.google.com) to check the
   tag and conversions fire. Pause any ad blocker for both sites first: it blocks the tag, and Tag Assistant then
