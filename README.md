@@ -170,8 +170,12 @@ previews and the CI browser tests never contact Google. It reports three convers
 - at most 60 emails per hour per server instance.
 
 The last two live in memory and reset when Vercel starts a fresh instance. They slow a flood down but aren't a
-hard guarantee. For a durable limit, add a **Vercel Firewall rate-limit rule** on `/api/request` (for example 10
-requests per minute per IP). That's set in the Vercel dashboard (Firewall), depending on your plan.
+hard guarantee. The durable limit is a **Vercel Firewall rate-limit rule**, set in the Vercel dashboard (project →
+Firewall → Configure → New Rule, then Review Changes → Publish): *If* Request Path equals `/api/request` *and*
+Method equals `POST`, *then* Rate Limit, fixed window, 10 minutes, 8 requests, key IP, action Too Many Requests
+(429). It matches the function's own limit and costs next to nothing (only form posts are counted). A 429 from it
+looks like any failed send to the form: computers show "We couldn't send your request" with the call and text
+links. Phones never post to `/api/request` (they text the request), so it can't affect them.
 
 ## Launch checklist (things outside this code)
 
@@ -192,6 +196,10 @@ not done yet or can only be confirmed in the Vercel or Google dashboards.
       `{"ok": true}` (so `SMTP_USER` and `SMTP_PASS` work), and UptimeRobot checks it once an hour. Without the
       right token it answers 404, so it can't be checked from outside. Keep the token out of this repo.
 - [x] **Vercel Web Analytics** is enabled (the pages load `/_vercel/insights/script.js`).
+- [x] **Vercel Speed Insights** is enabled, and since 2026-12-09 the pages load `/_vercel/speed-insights/script.js`
+      (real visitors' load times, in the project's Speed Insights tab). The free tier is enough: 10,000 data points
+      per 30 days, after which collection pauses until the window rolls on. Speed Insights Plus costs $10 a month.
+- [ ] **Vercel Firewall rate-limit rule** on `/api/request` (see "Abuse protection" above for the exact rule).
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
 - [x] **Google Ads conversions:** the three conversion actions exist and their labels are in `ads.js` (2026-12-03).

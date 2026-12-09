@@ -66,7 +66,7 @@ class DevHandler(SimpleHTTPRequestHandler):
             return self.bridge(HealthBridge, "do_GET")
         if path.startswith("/api/"):
             return self.bridge(RequestBridge, "do_GET")
-        if path == "/_vercel/insights/script.js":  # Vercel Analytics only exists when deployed
+        if path in ("/_vercel/insights/script.js", "/_vercel/speed-insights/script.js"):  # only exist when deployed
             return self.raw(200, b"", "text/javascript")
         if path.startswith("/.") or path.startswith(("/scripts/", "/tests/", "/node_modules/")):
             return self.send_error(404)

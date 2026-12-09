@@ -215,6 +215,18 @@ class SharedLayoutTests(unittest.TestCase):
             for asset in ["styles.css", "script.js", "ads.js", "fonts/lexend-latin-v26.woff2", "fonts/source-sans-3-latin-v20.woff2"]:
                 self.assertIn(asset, loaded, f"{name}: {asset}")
 
+    def test_every_page_loads_vercels_measuring_scripts(self):
+        # Vercel serves both files once Web Analytics and Speed Insights are on in the project.
+        # The privacy page has to name each tool the pages load.
+        tools = {"/_vercel/insights/script.js": "Vercel Web Analytics",
+                 "/_vercel/speed-insights/script.js": "Vercel Speed Insights"}
+        for name, page in PARSED.items():
+            scripts = [a["src"] for a in page.all("script", "src")]
+            for src in tools:
+                self.assertIn(src, scripts, name)
+        for tool in tools.values():
+            self.assertIn(tool, PARSED["privacy.html"].source)
+
     def test_no_third_party_requests(self):
         allowed = ("https://www.instagram.com", "https://www.tiktok.com", "https://www.facebook.com",
                    "https://wa.me", "https://g.page", "https://www.evrionllc.com", "https://swiftmobileautocare.com",
