@@ -182,9 +182,9 @@ not done yet or can only be confirmed in the Vercel or Google dashboards.
       `_dmarc  TXT  "v=DMARC1; p=none; rua=mailto:oilchange@swiftmobileautocare.com"`. `p=none` only collects
       reports. Once they show the site's and the inbox's mail passing for a few weeks, consider `p=quarantine` so
       others can't send mail that pretends to come from the domain.
-- [ ] **Settings:** confirm `SMTP_USER`, `SMTP_PASS` and (if used) `NOTIFY_TO` are set, then set `HEALTH_TOKEN`
-      and the monitor above. `/api/health` answers 404 without the right token, so this can't be checked from
-      outside.
+- [x] **Settings** (2026-12-09): `HEALTH_TOKEN` is set in Vercel (Production), `/api/health` with it answers
+      `{"ok": true}` (so `SMTP_USER` and `SMTP_PASS` work), and UptimeRobot checks it once an hour. Without the
+      right token it answers 404, so it can't be checked from outside. Keep the token out of this repo.
 - [x] **Vercel Web Analytics** is enabled (the pages load `/_vercel/insights/script.js`).
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
