@@ -196,6 +196,14 @@ not done yet or can only be confirmed in the Vercel or Google dashboards.
 - [x] **Vercel Speed Insights** is enabled, and since 2026-12-09 the pages load `/_vercel/speed-insights/script.js`
       (real visitors' load times, in the project's Speed Insights tab). It's on the standard (free) tier: 10,000 data
       points per 30 days, after which collection pauses until the window rolls on. Plus would cost $10 a month.
+- [x] **Account settings** (2026-12-09):
+  - UptimeRobot also checks the home page every 5 minutes.
+  - Vercel Spend Management sends an alert if usage spikes.
+  - Google Analytics keeps data for 14 months, filters out the owner's own visits (internal traffic), and is linked
+    to Google Ads and Search Console.
+  - The Google Business Profile's website link carries
+    `?utm_source=google&utm_medium=organic&utm_campaign=business_profile`, and its appointment link is `/#book`.
+  - Google Ads counts calls made straight from the ads (call asset with call reporting).
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
 - [x] **Google Ads conversions:** the three conversion actions exist and their labels are in `ads.js` (2026-12-03).
