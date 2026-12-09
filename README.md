@@ -138,7 +138,13 @@ previews and the CI browser tests never contact Google. It reports three convers
   Google product (Analytics, Maps) means adding its domains too; `tests/test_site.py` checks the current ones.
 - `privacy.html` tells visitors about this tracking. Update it, and its "Last updated" date, if that changes.
 - After deploying, open the live site with Google Tag Assistant (https://tagassistant.google.com) to check the
-  tag and conversions fire.
+  tag and conversions fire. Pause any ad blocker for both sites first: it blocks the tag, and Tag Assistant then
+  finds no tags.
+- **Tag Assistant needs two things in `vercel.json`:** no `Cross-Origin-Opener-Policy: same-origin` header
+  (Tag Assistant talks to the window it opens, and that header cuts the link), and `style-src` / `font-src`
+  allowing its debug badge (`'unsafe-inline'`, `www.googletagmanager.com`, `fonts.googleapis.com`,
+  `fonts.gstatic.com`). The tag reports any blocked request to Tag Assistant as "CSP blocking Google scripts".
+  `tests/test_site.py` checks both.
 
 ## GitHub settings
 

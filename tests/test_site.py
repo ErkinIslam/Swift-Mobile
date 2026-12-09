@@ -293,9 +293,22 @@ class GoogleAdsTests(unittest.TestCase):
             "connect-src": ["https://www.googletagmanager.com", "https://www.googleadservices.com",
                             "https://googleads.g.doubleclick.net", "https://www.google.com"],
             "frame-src": ["https://www.googletagmanager.com"],
+            # Tag Assistant's debug badge (loaded with ?gtm_debug=x) uses inline styles, its own stylesheet
+            # and Google's fonts. gtag.js reports each block to Tag Assistant as "CSP blocking Google scripts".
+            "style-src": ["'unsafe-inline'", "https://www.googletagmanager.com", "https://fonts.googleapis.com"],
+            "font-src": ["https://fonts.gstatic.com"],
         }.items():
             for source in sources:
                 self.assertIn(source, csp.get(directive, []), f"{directive} {source}")
+
+    def test_tag_assistant_can_reach_the_page(self):
+        # Tag Assistant opens the site in a new window and talks to it through window.opener.
+        # Cross-Origin-Opener-Policy "same-origin" or "same-origin-allow-popups" cuts that link, and
+        # Tag Assistant then finds no tags (2026-12-09).
+        with open(os.path.join(ROOT, "vercel.json"), encoding="utf-8") as f:
+            rules = json.load(f)["headers"]
+        coop = [h["value"] for r in rules for h in r["headers"] if h["key"].lower() == "cross-origin-opener-policy"]
+        self.assertTrue(all(v == "unsafe-none" for v in coop), coop)
 
     def test_every_page_links_the_privacy_policy(self):
         for name, page in PARSED.items():
