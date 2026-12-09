@@ -72,6 +72,8 @@ run `python3 -m unittest discover -s tests`: `tests/test_site.py` fails if any c
   in each page's `og:image` and in the home page's JSON-LD. Use a new file name when replacing it: Facebook,
   WhatsApp and others cache previews by address.
 - **Fonts:** files in `/fonts/` are cached for a year. If one changes, change its name (they include a version).
+- **Sitemap dates:** when a page's text, links or JSON-LD change, set its `<lastmod>` in `sitemap.xml` to that day.
+  Google re-checks pages whose date moves. Skip it for changes that touch none of those, such as a script tag or a style.
 
 ## Settings (Vercel > Project > Settings > Environment Variables)
 
