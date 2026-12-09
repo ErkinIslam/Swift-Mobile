@@ -203,8 +203,8 @@ not done yet or can only be confirmed in the Vercel or Google dashboards.
 - [x] **Development files stay private:** https://swiftmobileautocare.com/README.md and `/tests/test_api.py`
       answer 404 (`.vercelignore` keeps them off the site).
 - [x] **Google Ads conversions:** the three conversion actions exist and their labels are in `ads.js` (2026-12-03).
-- [ ] **Check Google Ads tracking live:** after deploying, open the site with Tag Assistant and send a test
-      booking, to confirm the tag and conversions fire.
+- [x] **Check Google Ads tracking live** (2026-12-09): Tag Assistant connects to the site and the tag and
+      conversions fire. Pause any ad blocker on tagassistant.google.com and this site first.
 - [x] **Vercel plan:** Pro (the free Hobby plan is for non-commercial use only).
-- [ ] Send one real booking from a phone (confirm the text arrives) and one from a computer, plus one fleet quote
-      from a computer (confirm both emails reach oilchange@).
+- [x] **Real requests** (2026-12-09): a booking from a phone (the text arrives) and from a computer, plus a fleet
+      quote from a computer (both emails reach oilchange@).
